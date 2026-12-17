@@ -1,0 +1,113 @@
+services:
+  frontend:
+    build: ./services/frontend
+    image: frontend:v1
+    restart: unless-stopped
+
+  api-gateway:
+    build: ./services/api-gateway
+    image: api-gateway:v1
+    restart: unless-stopped
+    ports:
+      - "80:80"   # the only service reachable from outside
+    depends_on:
+      - frontend
+      - auth
+      - user
+      - wallet
+      - payee
+      - limit
+      - scam-report
+      - hold
+      - notification
+      - payment
+      - statement
+
+  auth:
+    build: ./services/auth
+    image: auth:v1
+    restart: unless-stopped
+    volumes:
+      - auth-data:/app/data
+
+  user:
+    build: ./services/user
+    image: user:v1
+    restart: unless-stopped
+    volumes:
+      - user-data:/app/data
+
+  wallet:
+    build: ./services/wallet
+    image: wallet:v1
+    restart: unless-stopped
+    volumes:
+      - wallet-data:/app/data
+
+  ledger:
+    build: ./services/ledger
+    image: ledger:v1
+    restart: unless-stopped
+    volumes:
+      - ledger-data:/app/data
+
+  payee:
+    build: ./services/payee
+    image: payee:v1
+    restart: unless-stopped
+    volumes:
+      - payee-data:/app/data
+
+  limit:
+    build: ./services/limit
+    image: limit:v1
+    restart: unless-stopped
+    volumes:
+      - limit-data:/app/data
+
+  scam-report:
+    build: ./services/scam-report
+    image: scam-report:v1
+    restart: unless-stopped
+    volumes:
+      - scam-report-data:/app/data
+
+  hold:
+    build: ./services/hold
+    image: hold:v1
+    restart: unless-stopped
+    volumes:
+      - hold-data:/app/data
+
+  notification:
+    build: ./services/notification
+    image: notification:v1
+    restart: unless-stopped
+    volumes:
+      - notification-data:/app/data
+
+  payment:
+    build: ./services/payment
+    image: payment:v1
+    restart: unless-stopped
+
+  risk:
+    build: ./services/risk
+    image: risk:v1
+    restart: unless-stopped
+
+  statement:
+    build: ./services/statement
+    image: statement:v1
+    restart: unless-stopped
+
+volumes:
+  auth-data:
+  user-data:
+  wallet-data:
+  ledger-data:
+  payee-data:
+  limit-data:
+  scam-report-data:
+  hold-data:
+  notification-data:
