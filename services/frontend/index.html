@@ -4,178 +4,205 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RukoPay</title>
-<style>
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, sans-serif; background: #f3f5f4; color: #17231f; }
-  header { background: #0d4f42; color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
-  header h1 { margin: 0; font-size: 22px; }
-  main { max-width: 960px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-  section { background: #fff; border: 1px solid #d7dedb; border-radius: 10px; padding: 16px; }
-  h2 { margin: 0 0 12px; font-size: 17px; }
-  label { display: block; font-size: 14px; margin-bottom: 10px; }
-  input, select { width: 100%; padding: 10px; margin-top: 4px; font-size: 16px; border: 1px solid #93a29c; border-radius: 6px; background: #fff; }
-  button { padding: 10px 14px; margin-right: 6px; font-size: 15px; border: 1px solid #0d4f42; border-radius: 6px; background: #0d4f42; color: #fff; cursor: pointer; }
-  button.plain { background: #fff; color: #0d4f42; }
-  ul { margin: 0; padding: 0; list-style: none; }
-  li { padding: 8px 0; border-top: 1px solid #e5eae8; font-size: 15px; overflow-wrap: anywhere; }
-  .balance { font-size: 32px; font-weight: 700; }
-  .hold { border: 2px solid #b45309; background: #fffaf0; }
-  .wide { grid-column: 1 / -1; }
-  #message { min-height: 24px; font-weight: 600; }
-  [hidden] { display: none !important; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>RukoPay</h1><button id="logout" class="plain" hidden>Log out</button></header>
-<main>
-  <section class="wide"><div id="message" role="status">Log in or create an account. All money here is simulated.</div></section>
 
-  <section id="login-box">
-    <h2>Log in</h2>
-    <label>Username <input id="username" autocomplete="username" placeholder="small letters and numbers"></label>
-    <label>Password <input id="password" type="password" autocomplete="current-password" placeholder="at least 6 characters"></label>
-    <button id="login">Log in</button><button id="signup" class="plain">Create account</button>
+<!-- Shown before login -->
+<div id="welcome" class="welcome">
+  <div class="welcome-text">
+    <p class="logo">RukoPay</p>
+    <h1><span lang="hi">रुको!</span> Check before you pay.</h1>
+    <p class="intro">RukoPay stops risky payments before the money leaves your wallet.</p>
+    <div class="barrier" aria-hidden="true"></div>
+    <p>This is a demo. All money is simulated.</p>
+  </div>
+  <form id="login-form" class="panel">
+    <h2>Log in or create an account</h2>
+    <label>Username
+      <input id="username" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <small>3 to 20 small letters or numbers</small>
+    </label>
+    <label>Password
+      <input id="password" type="password" autocomplete="current-password">
+      <small>At least 6 characters. Don't use a real one.</small>
+    </label>
+    <button type="submit">Log in</button>
+    <button type="button" id="signup" class="second">Create account</button>
+  </form>
+</div>
+
+<!-- Shown after login -->
+<div id="app" hidden>
+  <header>
+    <div class="bar">
+      <p class="logo">RukoPay</p>
+      <button id="logout" class="link">Log out</button>
+    </div>
+    <div class="top">
+      <div>
+        <p id="greeting"></p>
+        <p id="today"></p>
+      </div>
+      <div class="money">
+        <p>Your balance</p>
+        <p id="balance"></p>
+      </div>
+    </div>
+    <nav aria-label="Main">
+      <button data-page="pay" aria-current="page">Pay</button>
+      <button data-page="people">People</button>
+      <button data-page="safety">Safety</button>
+      <button data-page="history">History</button>
+      <button data-page="profile">Profile</button>
+      <button data-page="how">How it works</button>
+    </nav>
+  </header>
+
+  <!-- Appears on every page while a payment is on hold -->
+  <section id="hold-box" hidden aria-labelledby="hold-title">
+    <div class="barrier" id="barrier" aria-hidden="true"></div>
+    <div class="hold-inside">
+      <h2 id="hold-title"><span lang="hi">रुको!</span> Check this payment</h2>
+      <p>It looks risky, so we paused it. The money is still in your wallet.</p>
+      <div id="holds"></div>
+    </div>
   </section>
 
-  <section class="app" hidden><h2>Balance</h2><div class="balance" id="balance"></div><div id="limits"></div></section>
-  <section class="app" hidden>
-    <h2>Send money</h2>
-    <label>Payee <select id="pay-to"></select></label>
-    <label>Amount (Rs) <input id="amount" type="number" min="1" step="1"></label>
-    <button id="send">Send</button>
-  </section>
-  <section class="app wide hold" id="hold-box" hidden><h2>Ruko! These payments are on hold</h2><ul id="holds"></ul></section>
-  <section class="app" hidden>
-    <h2>Add payee</h2>
-    <label>Name <input id="payee-name"></label>
-    <label>UPI ID <input id="payee-upi" placeholder="name@demo"></label>
-    <button id="add-payee">Add</button>
-  </section>
-  <section class="app" hidden>
-    <h2>Report a scam</h2>
-    <label>UPI ID <input id="scam-upi"></label>
-    <label>What happened? <input id="scam-reason"></label>
-    <button id="report">Report</button>
-  </section>
-  <section class="app" hidden><h2>Statement</h2><div id="total"></div><ul id="statement"></ul></section>
-  <section class="app" hidden><h2>Notifications</h2><ul id="notifications"></ul></section>
-</main>
-<script>
-const $ = id => document.getElementById(id);
-const rupees = n => "₹" + Number(n).toLocaleString("en-IN");
-let token = sessionStorage.getItem("token");
+  <main>
+    <section id="page-pay" class="page columns">
+      <form id="pay-form">
+        <h2>Send money</h2>
+        <label>Who are you paying? <select id="pay-to"></select></label>
+        <label>Amount in rupees <input id="amount" type="number" min="1" step="1" inputmode="numeric"></label>
+        <div class="quick" role="group" aria-label="Quick amounts">
+          <button type="button" data-amount="100">₹100</button>
+          <button type="button" data-amount="500">₹500</button>
+          <button type="button" data-amount="2000">₹2,000</button>
+          <button type="button" data-amount="50000">₹50,000</button>
+        </div>
+        <button type="submit">Send money</button>
+      </form>
+      <div>
+        <form id="add-money-form">
+          <h2>Add money</h2>
+          <label>Amount in rupees <input id="add-amount" type="number" min="1" max="50000" step="1" inputmode="numeric"></label>
+          <button type="submit" class="second">Add to wallet</button>
+        </form>
+        <h2 class="gap">Today's limit</h2>
+        <progress id="limit-bar" max="100" value="0" aria-labelledby="limit-text"></progress>
+        <p id="limit-text"></p>
+      </div>
+    </section>
 
-function say(text) { $("message").textContent = text; }
+    <section id="page-people" class="page columns" hidden>
+      <div>
+        <h2>People you can pay</h2>
+        <ul id="people" class="list"></ul>
+      </div>
+      <form id="payee-form">
+        <h2>Add a person</h2>
+        <label>Name <input id="payee-name" maxlength="60"></label>
+        <label>UPI ID <input id="payee-upi" maxlength="100" placeholder="name@demo" autocapitalize="none" spellcheck="false"></label>
+        <button type="submit">Add person</button>
+      </form>
+    </section>
 
-// Every request goes to the API gateway, with the login token attached
-async function api(method, path, body) {
-  const reply = await fetch("/api" + path, {
-    method,
-    headers: { "Content-Type": "application/json", ...(token && { Authorization: "Bearer " + token }) },
-    body: body && JSON.stringify(body),
-  });
-  const data = await reply.json().catch(() => ({}));
-  if (reply.status === 401 && token) { logout(); throw new Error("Please log in again"); }
-  if (!reply.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Please check what you entered");
-  return data;
-}
+    <section id="page-safety" class="page columns" hidden>
+      <form id="check-form">
+        <h2>Is this UPI ID safe?</h2>
+        <p>See if other RukoPay users have reported it.</p>
+        <label>UPI ID <input id="check-upi" maxlength="100" placeholder="name@demo" autocapitalize="none" spellcheck="false"></label>
+        <button type="submit">Check UPI ID</button>
+        <p id="check-result" role="status"></p>
+      </form>
+      <form id="report-form">
+        <h2>Report a scam</h2>
+        <p>Your report warns everyone else.</p>
+        <label>UPI ID <input id="scam-upi" maxlength="100" placeholder="name@demo" autocapitalize="none" spellcheck="false"></label>
+        <label>What happened? <input id="scam-reason" maxlength="200"></label>
+        <button type="submit" class="danger">Report scam</button>
+      </form>
+    </section>
 
-function fillList(id, rows) {
-  $(id).replaceChildren(...rows.map(text => {
-    const li = document.createElement("li");
-    li.textContent = text;
-    return li;
-  }));
-}
+    <section id="page-history" class="page columns" hidden>
+      <div>
+        <div class="title-row"><h2>Payments</h2><button id="download" class="link">Download</button></div>
+        <p id="total"></p>
+        <ul id="statement" class="list"></ul>
+      </div>
+      <div>
+        <h2>Where your money went</h2>
+        <div id="spending"></div>
+        <h2 class="gap">Alerts</h2>
+        <ul id="notifications" class="list"></ul>
+      </div>
+    </section>
 
-async function refresh() {
-  const [wallet, limits, payees, holds, statement, notes] = await Promise.all(
-    ["/wallet", "/limits", "/payees", "/holds", "/statement", "/notifications"].map(p => api("GET", p)));
-  $("balance").textContent = rupees(wallet.balance);
-  $("limits").textContent = `Used today: ${rupees(limits.used_today)} of ${rupees(limits.per_day)}`;
+    <section id="page-profile" class="page columns" hidden>
+      <form id="profile-form">
+        <h2>Your profile</h2>
+        <label>Full name <input id="full-name" maxlength="60" autocomplete="name"></label>
+        <label>City <input id="city" maxlength="60" autocomplete="address-level2"></label>
+        <button type="submit">Save profile</button>
+      </form>
+      <div>
+        <h2>How RukoPay protects you</h2>
+        <p>Each payment gets a risk score. A score of 60 or more puts it on hold.</p>
+        <table>
+          <tr><td>Person added in the last 7 days</td><td>30</td></tr>
+          <tr><td>Amount of ₹10,000 or more</td><td>30</td></tr>
+          <tr><td>UPI ID reported for scams</td><td>40</td></tr>
+        </table>
+      </div>
+    </section>
 
-  const chosen = $("pay-to").value;
-  $("pay-to").replaceChildren(...Object.entries(payees).map(([id, p]) => new Option(`${p.name} (${p.upi_id})`, id)));
-  if (chosen) $("pay-to").value = chosen;
+    <section id="page-how" class="page" hidden>
+      <h2>What happens when you send money</h2>
+      <p>One tap on Send money, and the microservices pass the work along.</p>
+      <ol class="journey">
+        <li><b>api-gateway</b> receives your request</li>
+        <li><b>auth</b> checks that you're logged in</li>
+        <li><b>payment</b> takes charge of the transfer</li>
+        <li><b>payee</b> gives the person's details</li>
+        <li><b>limit</b> checks your daily limit</li>
+        <li><b>risk</b> gives the payment a score</li>
+        <li><b>scam-report</b> tells risk about any reports</li>
+      </ol>
+      <div class="columns outcomes">
+        <div>
+          <h3 class="safe">Score below 60: it goes through</h3>
+          <p><b>wallet</b> takes the money, <b>ledger</b> records it and <b>notification</b> saves an alert.</p>
+        </div>
+        <div>
+          <h3 class="risky">Score 60 or more: ruko!</h3>
+          <p><b>hold</b> pauses it until you decide, and <b>notification</b> saves an alert. The money stays in your wallet.</p>
+        </div>
+      </div>
 
-  $("hold-box").hidden = holds.length === 0;
-  $("holds").replaceChildren(...holds.map(h => {
-    const li = document.createElement("li");
-    const text = document.createElement("p");
-    text.textContent = `${rupees(h.amount)} to ${h.payee_name} (${h.upi_id}). ${h.reasons.join(". ")}.`;
-    const no = document.createElement("button");
-    no.textContent = "Cancel payment";
-    no.onclick = () => run(no, async () => { await api("POST", `/payments/${h.id}/cancel`); return "Payment cancelled. No money left your wallet."; });
-    const yes = document.createElement("button");
-    yes.textContent = "Send anyway";
-    yes.className = "plain";
-    yes.onclick = () => run(yes, async () => { await api("POST", `/payments/${h.id}/approve`); return "Payment sent."; });
-    li.append(text, no, yes);
-    return li;
-  }));
+      <h2 class="gap">Which microservice runs each screen</h2>
+      <table class="services">
+        <tr><th>On the screen</th><th>Microservice</th></tr>
+        <tr><td>The web page itself</td><td>frontend</td></tr>
+        <tr><td>Every click and request</td><td>api-gateway</td></tr>
+        <tr><td>Log in and create account</td><td>auth</td></tr>
+        <tr><td>Your name and city</td><td>user</td></tr>
+        <tr><td>Your balance and Add money</td><td>wallet</td></tr>
+        <tr><td>People</td><td>payee</td></tr>
+        <tr><td>Send money button</td><td>payment</td></tr>
+        <tr><td>Today's limit</td><td>limit</td></tr>
+        <tr><td>Reasons on a risky payment</td><td>risk</td></tr>
+        <tr><td>Safety</td><td>scam-report</td></tr>
+        <tr><td>Cancel payment or Send anyway</td><td>hold</td></tr>
+        <tr><td>Record of every payment</td><td>ledger</td></tr>
+        <tr><td>History and spending chart</td><td>statement</td></tr>
+        <tr><td>Alerts</td><td>notification</td></tr>
+      </table>
+    </section>
+  </main>
+</div>
 
-  $("total").textContent = `${statement.payments} payment(s), ${rupees(statement.total_spent)} in total`;
-  fillList("statement", statement.entries.map(e => `${rupees(e.amount)} to ${e.payee_name}, ${new Date(e.time).toLocaleString("en-IN")}`));
-  fillList("notifications", notes.map(n => n.message));
-}
-
-// Runs a button's action, shows the result, then reloads the page data
-async function run(button, action) {
-  button.disabled = true;
-  let text;
-  try { text = await action(); } catch (error) { text = error.message; }
-  try { if (token) await refresh(); } catch (error) { text = error.message; }
-  say(text);
-  button.disabled = false;
-}
-
-function showApp(on) {
-  document.querySelectorAll(".app").forEach(s => s.hidden = !on);
-  $("hold-box").hidden = true;
-  $("login-box").hidden = on;
-  $("logout").hidden = !on;
-}
-
-function logout() {
-  token = null;
-  sessionStorage.removeItem("token");
-  showApp(false);
-  say("You are logged out.");
-}
-
-async function login() {
-  const reply = await api("POST", "/auth/login", { username: $("username").value, password: $("password").value });
-  token = reply.token;
-  sessionStorage.setItem("token", token);
-  $("password").value = "";
-  showApp(true);
-  return "Welcome to RukoPay.";
-}
-
-$("login").onclick = e => run(e.target, login);
-$("signup").onclick = e => run(e.target, async () => {
-  await api("POST", "/auth/signup", { username: $("username").value, password: $("password").value });
-  return login();
-});
-$("logout").onclick = logout;
-$("add-payee").onclick = e => run(e.target, async () => {
-  if (!$("payee-name").value.trim() || !$("payee-upi").value.trim()) throw new Error("Enter a name and a UPI ID");
-  const p = await api("POST", "/payees", { name: $("payee-name").value.trim(), upi_id: $("payee-upi").value.trim() });
-  $("payee-name").value = $("payee-upi").value = "";
-  return p.name + " added.";
-});
-$("report").onclick = e => run(e.target, async () => {
-  await api("POST", "/reports", { upi_id: $("scam-upi").value, reason: $("scam-reason").value });
-  $("scam-upi").value = $("scam-reason").value = "";
-  return "Thank you. Report saved.";
-});
-$("send").onclick = e => run(e.target, async () => {
-  const result = await api("POST", "/payments", { payee_id: $("pay-to").value, amount: Number($("amount").value) });
-  $("amount").value = "";
-  return result.status === "held" ? "Ruko! This payment looks risky, so we paused it. Please review it below." : `${rupees(result.amount)} sent to ${result.payee}.`;
-});
-
-if (token) { showApp(true); refresh().catch(error => say(error.message)); }
-</script>
+<div id="message" role="status" hidden></div>
+<script src="app.js"></script>
 </body>
 </html>

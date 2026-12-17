@@ -1,0 +1,119 @@
+@font-face { font-family: Baloo; src: url(fonts/baloo-latin.woff2) format("woff2"); font-weight: 400 800; }
+@font-face { font-family: Baloo; src: url(fonts/baloo-hindi.woff2) format("woff2"); font-weight: 400 800; unicode-range: U+0900-097F, U+200C-200D, U+20B9; }
+
+:root {
+  --ink: #1b1f5e;
+  --marigold: #ffb81c;
+  --red: #cf2318;
+  --green: #0a6b45;
+  --line: #c9cde0;
+  --soft: #eef0f8;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 500 17px/1.5 Baloo, system-ui, sans-serif; color: var(--ink); background: #fff; overflow-x: hidden; }
+h1, h2, p, ul { margin: 0; padding: 0; }
+h1 { font-size: clamp(42px, 7vw, 76px); line-height: 1.02; font-weight: 800; text-wrap: balance; }
+h1 span { display: block; margin-top: 18px; color: var(--red); }
+h3 { margin: 0 0 4px; font-size: 20px; }
+h2 { font-size: 25px; line-height: 1.2; font-weight: 700; margin-bottom: 12px; }
+.gap { margin-top: 36px; }
+.logo { font-size: 26px; font-weight: 800; }
+
+/* Forms and buttons */
+label { display: block; margin: 14px 0; font-weight: 600; }
+input, select { display: block; width: 100%; min-height: 50px; margin-top: 4px; padding: 8px 14px; font: inherit; color: inherit; background: #fff; border: 2px solid #777da8; border-radius: 8px; }
+small { font-size: 15px; font-weight: 500; }
+button { min-height: 48px; padding: 8px 22px; font: inherit; font-weight: 700; color: #fff; background: var(--ink); border: 2px solid var(--ink); border-radius: 8px; cursor: pointer; }
+button:hover { background: #2d3391; }
+button:disabled { opacity: .55; cursor: wait; }
+button.second { color: var(--ink); background: #fff; }
+button.second:hover { background: var(--soft); }
+button.danger { background: var(--red); border-color: var(--red); }
+button.link { padding: 8px 0; min-height: 44px; color: var(--ink); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+:focus-visible { outline: 3px solid #4d7dff; outline-offset: 3px; }
+
+/* The striped railway barrier is RukoPay's symbol for "stop" */
+.barrier { height: 26px; border-radius: 0 13px 13px 0; background: repeating-linear-gradient(-60deg, var(--red) 0 34px, #fff 34px 68px); border: 3px solid var(--ink); border-left: 0; }
+
+/* Welcome page */
+.welcome { min-height: 100vh; display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: center; padding: 32px max(24px, 6vw); background: var(--marigold); }
+.welcome .intro { font-size: 22px; line-height: 1.35; max-width: 26em; margin: 20px 0 28px; }
+.welcome .barrier { margin: 0 0 24px calc(-1 * max(24px, 6vw)); }
+.panel { background: #fff; padding: 28px; border-radius: 16px; }
+.panel button { margin: 8px 8px 0 0; }
+
+/* After login */
+header { background: var(--marigold); padding: 12px max(20px, 6vw) 0; }
+.bar, .top, .title-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+.top { align-items: flex-end; flex-wrap: wrap; padding: 18px 0 24px; }
+#greeting { font-size: 30px; line-height: 1.15; font-weight: 700; overflow-wrap: anywhere; }
+.money { text-align: right; }
+#balance { font-size: clamp(42px, 7vw, 64px); line-height: 1; font-weight: 800; }
+nav { display: flex; gap: 4px; overflow-x: auto; }
+nav button { flex: none; color: var(--ink); background: none; border-color: transparent; border-radius: 10px 10px 0 0; }
+nav button:hover { background: #ffca55; }
+nav button[aria-current] { background: #fff; }
+main { padding: 36px max(20px, 6vw) 110px; }
+.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 36px 72px; align-items: start; }
+.columns > * { min-width: 0; }
+
+.quick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+.quick button { min-height: 44px; padding: 4px 14px; color: var(--ink); background: var(--soft); border-color: var(--soft); }
+progress { width: 100%; height: 18px; accent-color: var(--ink); }
+
+/* Lists */
+.list { list-style: none; }
+.list li { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.list li > div { min-width: 0; overflow-wrap: anywhere; }
+.list strong { display: block; font-weight: 700; }
+.list button { flex: none; min-height: 44px; padding: 4px 18px; }
+.spend { margin-bottom: 14px; }
+.spend div { display: flex; justify-content: space-between; gap: 16px; overflow-wrap: anywhere; }
+.spend i { display: block; height: 12px; min-width: 4px; background: var(--ink); border-radius: 0 6px 6px 0; }
+table { width: 100%; margin-top: 12px; border-collapse: collapse; }
+td { padding: 10px 0; border-bottom: 1px solid var(--line); }
+td:last-child { text-align: right; font-weight: 700; }
+#check-result { margin-top: 16px; font-weight: 700; }
+.safe { color: var(--green); }
+.risky { color: var(--red); }
+
+.avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--marigold); font-size: 20px; font-weight: 800; }
+.list .avatar + div { flex: 1; }
+
+/* How it works */
+.journey { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 28px; padding: 0; list-style: none; counter-reset: step; }
+.journey li { flex: 1 1 150px; padding: 12px 14px; background: var(--soft); border-radius: 10px; counter-increment: step; line-height: 1.35; }
+.journey b { display: block; font-size: 19px; }
+.journey b::before { content: counter(step) ". "; }
+.outcomes { gap: 20px 72px; }
+.services { max-width: 720px; }
+th { padding: 8px 0; text-align: left; border-bottom: 2px solid var(--ink); }
+th:last-child { text-align: right; }
+
+/* Payment on hold */
+#hold-box { background: #fff; }
+#hold-box .barrier { width: 94%; margin-top: 18px; transform-origin: left center; }
+#hold-box .drop { animation: drop .8s cubic-bezier(.5, 0, .6, 1.25); }
+@keyframes drop { from { transform: rotate(-70deg); } }
+.hold-inside { padding: 20px max(20px, 6vw) 4px; }
+.hold-inside h2 { font-size: 34px; color: var(--red); }
+.hold { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.hold + .hold { padding-top: 20px; }
+.hold p { font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
+.hold ul { margin: 6px 0 16px 22px; }
+.hold button { margin: 0 8px 8px 0; }
+
+/* Message at the bottom of the screen */
+#message { position: fixed; z-index: 5; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); padding: 12px 22px; color: #fff; background: var(--green); border-radius: 10px; font-weight: 600; }
+#message.error { background: var(--red); }
+
+@media (max-width: 760px) {
+  .welcome, .columns { grid-template-columns: 1fr; }
+  .welcome { gap: 28px; }
+  .money { text-align: left; }
+  nav { flex-wrap: wrap; padding-bottom: 12px; }
+  nav button { min-height: 44px; padding: 4px 13px; border-radius: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { #hold-box .drop { animation: none; } }

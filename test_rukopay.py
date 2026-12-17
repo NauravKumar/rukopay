@@ -55,6 +55,8 @@ scammer_upi = "lottery" + number + "@demo"
 scammer = api("POST", "/api/payees", {"name": "Lottery Agent", "upi_id": scammer_upi})[1]["id"]
 check("report a scam", api("POST", "/api/reports", {"upi_id": scammer_upi, "reason": "Fake prize"})[0] == 200)
 
+check("safety check finds the report", api("GET", "/api/reports/check?upi_id=" + scammer_upi)[1].get("reports") == 1)
+
 result = api("POST", "/api/payments", {"payee_id": friend, "amount": 500})[1]
 check("safe payment of 500 goes through", result.get("status") == "completed")
 check("balance is now 99500", api("GET", "/api/wallet")[1].get("balance") == 99500)
@@ -78,6 +80,7 @@ check("payment over the limit is refused", api("POST", "/api/payments", {"payee_
 statement = api("GET", "/api/statement")[1]
 check("statement shows 2 payments, 20500 total", (statement.get("payments"), statement.get("total_spent")) == (2, 20500))
 check("notifications were saved", len(api("GET", "/api/notifications")[1]) == 5)
+check("add 5000 demo money", api("POST", "/api/wallet/add", {"amount": 5000})[1].get("balance") == 84500)
 check("ledger is not public", api("GET", "/api/ledger")[0] == 404)
 
 print("\nALL TESTS PASSED" if failed == 0 else f"\n{failed} TEST(S) FAILED")

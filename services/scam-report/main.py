@@ -47,6 +47,7 @@ def add_report(body: Report, x_user: str = Header()):
     return {"upi_id": upi_id, "reports": len(data[upi_id])}
 
 
-@app.get("/internal/count")
+@app.get("/reports/check")  # used by the web page
+@app.get("/internal/count")  # used by the risk service
 def count_reports(upi_id: str):
     return {"reports": len(load_data().get(upi_id.strip().lower(), {}))}

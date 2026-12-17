@@ -38,6 +38,10 @@ class NewWallet(BaseModel):
     username: str
 
 
+class TopUp(BaseModel):
+    amount: int = Field(gt=0, le=50000)
+
+
 class Money(BaseModel):
     username: str
     amount: int = Field(gt=0)
@@ -57,6 +61,18 @@ def get_balance(x_user: str = Header()):
     data = load_data()
     if x_user not in data:
         raise HTTPException(status_code=404, detail="Wallet not found")
+    return {"username": x_user, "balance": data[x_user]}
+
+
+@app.post("/wallet/add")
+def add_money(body: TopUp, x_user: str = Header()):
+    # Demo money only. A real app would collect it from a bank first.
+    with lock:
+        data = load_data()
+        if x_user not in data:
+            raise HTTPException(status_code=404, detail="Wallet not found")
+        data[x_user] += body.amount
+        save_data(data)
     return {"username": x_user, "balance": data[x_user]}
 
 
