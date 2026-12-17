@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: limit
+  namespace: rukopay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: limit
+  template:
+    metadata:
+      labels:
+        app: limit
+    spec:
+      containers:
+        - name: limit
+          image: naurav11/rukopay-limit:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          readinessProbe:          # send traffic only when this address replies
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          emptyDir: {}             # data is lost if the Pod is deleted
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: limit
+  namespace: rukopay
+spec:
+  type: ClusterIP
+  selector:
+    app: limit
+  ports:
+    - port: 8000
+      targetPort: 8000

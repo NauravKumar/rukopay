@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: statement
+  namespace: rukopay
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: statement
+  template:
+    metadata:
+      labels:
+        app: statement
+    spec:
+      containers:
+        - name: statement
+          image: naurav11/rukopay-statement:v1
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          readinessProbe:          # send traffic only when this address replies
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: statement
+  namespace: rukopay
+spec:
+  type: ClusterIP
+  selector:
+    app: statement
+  ports:
+    - port: 8000
+      targetPort: 8000
