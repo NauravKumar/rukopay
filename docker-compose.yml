@@ -9,7 +9,7 @@ services:
     image: api-gateway:v1
     restart: unless-stopped
     ports:
-      - "80:80"   # the only service reachable from outside
+      - "8080:80"   # the only service reachable from outside
     depends_on:
       - frontend
       - auth
